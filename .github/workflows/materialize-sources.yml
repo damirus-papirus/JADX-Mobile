@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/jadx-mobile-source.patch.gz.b64'
+      - '.github/patch-chunks/**'
 
 permissions:
   contents: write
@@ -23,7 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 https://github.com/skylot/jadx.git /tmp/jadx-upstream
-          base64 -d .github/jadx-mobile-source.patch.gz.b64 | gzip -d > /tmp/jadx-mobile.patch
+          cat .github/patch-chunks/{00..13} | base64 -d | gzip -d > /tmp/jadx-mobile.patch
           cd /tmp/jadx-upstream
           git apply --check /tmp/jadx-mobile.patch
           git apply /tmp/jadx-mobile.patch
@@ -34,7 +34,7 @@ jobs:
           cp -a /tmp/jadx-upstream/. .
           mkdir -p .github/workflows
           cp /tmp/materialize-sources.yml .github/workflows/materialize-sources.yml
-          rm -f .github/jadx-mobile-source.patch.gz.b64
+          rm -rf .github/patch-chunks
           printf '\n\n## Source base\n\nUpstream JADX commit used for this source snapshot: `%s`.\n' "$(cat /tmp/upstream-commit)" >> JADX-MOBILE-PORT-NOTES.md
 
       - name: Commit expanded source files
