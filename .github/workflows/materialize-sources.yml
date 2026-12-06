@@ -1,0 +1,46 @@
+name: Materialize JADX Mobile source files
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/jadx-mobile-source.patch.gz.b64'
+
+permissions:
+  contents: write
+
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Prepare source tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/skylot/jadx.git /tmp/jadx-upstream
+          base64 -d .github/jadx-mobile-source.patch.gz.b64 | gzip -d > /tmp/jadx-mobile.patch
+          cd /tmp/jadx-upstream
+          git apply --check /tmp/jadx-mobile.patch
+          git apply /tmp/jadx-mobile.patch
+          git rev-parse HEAD > /tmp/upstream-commit
+          cd "$GITHUB_WORKSPACE"
+          cp .github/workflows/materialize-sources.yml /tmp/materialize-sources.yml
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a /tmp/jadx-upstream/. .
+          mkdir -p .github/workflows
+          cp /tmp/materialize-sources.yml .github/workflows/materialize-sources.yml
+          rm -f .github/jadx-mobile-source.patch.gz.b64
+          printf '\n\n## Source base\n\nUpstream JADX commit used for this source snapshot: `%s`.\n' "$(cat /tmp/upstream-commit)" >> JADX-MOBILE-PORT-NOTES.md
+
+      - name: Commit expanded source files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add JADX Mobile source files"
+          git push
