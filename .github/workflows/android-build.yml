@@ -2,6 +2,9 @@ name: Build JADX Mobile
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'jadx-mobile-project.zip'
 
 permissions:
   contents: read
