@@ -2,10 +2,6 @@ name: Build JADX Mobile
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'jadx-mobile-project.zip'
-      - '.github/workflows/android-build.yml'
 
 permissions:
   contents: read
