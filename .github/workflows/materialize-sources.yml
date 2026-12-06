@@ -3,8 +3,6 @@ name: Materialize JADX Mobile source files
 on:
   workflow_dispatch:
   push:
-    paths:
-      - '.github/patch-chunks/**'
 
 permissions:
   contents: write
