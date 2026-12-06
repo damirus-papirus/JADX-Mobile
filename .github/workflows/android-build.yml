@@ -1,0 +1,51 @@
+name: Build JADX Mobile
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'jadx-mobile-project.zip'
+      - '.github/workflows/android-build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract JADX source project
+        run: |
+          unzip -q jadx-mobile-project.zip -d source
+          test -f source/jadx-master/gradlew
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: source/jadx-master/**/*.gradle*
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform
+        run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;36.0.0"
+
+      - name: Build debug APK
+        working-directory: source/jadx-master
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :jadx-mobile:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: JADX-Mobile-debug
+          path: source/jadx-master/jadx-mobile/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
