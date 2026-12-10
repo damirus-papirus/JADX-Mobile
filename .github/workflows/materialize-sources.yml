@@ -26,8 +26,7 @@ jobs:
           git clone https://github.com/skylot/jadx.git /tmp/jadx-upstream
           cat .github/patch-chunks/{00..13} | base64 -d | gzip -d > /tmp/jadx-mobile.patch
           cd /tmp/jadx-upstream
-          git apply --check /tmp/jadx-mobile.patch
-          git apply /tmp/jadx-mobile.patch
+          git apply --3way /tmp/jadx-mobile.patch
           UPSTREAM_COMMIT="$(git rev-parse HEAD)"
           cd "$GITHUB_WORKSPACE"
           cp .github/workflows/materialize-sources.yml /tmp/materialize-sources.yml
