@@ -26,7 +26,16 @@ jobs:
           git clone https://github.com/skylot/jadx.git /tmp/jadx-upstream
           cat .github/patch-chunks/{00..13} | base64 -d | gzip -d > /tmp/jadx-mobile.patch
           cd /tmp/jadx-upstream
-          git apply --3way /tmp/jadx-mobile.patch
+          git apply --3way /tmp/jadx-mobile.patch || APPLY_STATUS=$?
+          if git ls-files -u --error-unmatch build.gradle.kts >/dev/null 2>&1; then
+            git checkout --theirs -- build.gradle.kts
+            git add build.gradle.kts
+          fi
+          if [ "${APPLY_STATUS:-0}" -ne 0 ] && git ls-files -u | grep -q .; then
+            echo 'Unresolved JADX patch conflicts remain:'
+            git ls-files -u
+            exit 1
+          fi
           UPSTREAM_COMMIT="$(git rev-parse HEAD)"
           cd "$GITHUB_WORKSPACE"
           cp .github/workflows/materialize-sources.yml /tmp/materialize-sources.yml
