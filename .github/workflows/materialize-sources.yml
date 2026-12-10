@@ -23,7 +23,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git clone --depth 1 https://github.com/skylot/jadx.git /tmp/jadx-upstream
+          git clone https://github.com/skylot/jadx.git /tmp/jadx-upstream
           cat .github/patch-chunks/{00..13} | base64 -d | gzip -d > /tmp/jadx-mobile.patch
           cd /tmp/jadx-upstream
           git apply --check /tmp/jadx-mobile.patch
