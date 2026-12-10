@@ -39,6 +39,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           cp .github/workflows/materialize-sources.yml /tmp/materialize-sources.yml
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          rm -rf /tmp/jadx-upstream/.git
           cp -a /tmp/jadx-upstream/. .
           mkdir -p .github/workflows
           cp /tmp/materialize-sources.yml .github/workflows/materialize-sources.yml
