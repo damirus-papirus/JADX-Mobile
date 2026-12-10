@@ -4,7 +4,6 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/patch-chunks/**'
       - '.github/workflows/materialize-sources.yml'
 
 permissions:
