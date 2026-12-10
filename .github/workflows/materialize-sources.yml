@@ -1,24 +1,23 @@
-name: Prepare sources and build JADX Mobile
+name: Build JADX Mobile APK
 
 on:
   workflow_dispatch:
   push:
     paths:
+      - '.github/patch-chunks/**'
       - '.github/workflows/materialize-sources.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  materialize-and-build:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Prepare JADX Mobile source tree
+      - name: Prepare JADX source tree
         shell: bash
         run: |
           set -euo pipefail
@@ -31,30 +30,15 @@ jobs:
             git add build.gradle.kts
           fi
           if [ "${APPLY_STATUS:-0}" -ne 0 ] && git ls-files -u | grep -q .; then
-            echo 'Unresolved JADX patch conflicts remain:'
+            echo 'Unresolved patch conflicts remain:'
             git ls-files -u
             exit 1
           fi
-          UPSTREAM_COMMIT="$(git rev-parse HEAD)"
-          cd "$GITHUB_WORKSPACE"
-          cp .github/workflows/materialize-sources.yml /tmp/materialize-sources.yml
-          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          rm -rf /tmp/jadx-upstream/.git
-          cp -a /tmp/jadx-upstream/. .
-          mkdir -p .github/workflows
-          cp /tmp/materialize-sources.yml .github/workflows/materialize-sources.yml
-          rm -rf .github/patch-chunks
-          printf '\n\n## Source base\n\nUpstream JADX commit used for this source snapshot: `%s`.\n' "$UPSTREAM_COMMIT" >> JADX-MOBILE-PORT-NOTES.md
-
-      - name: Commit source files
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "Add JADX Mobile source files"
-            git push
+          if [ ! -d jadx-mobile ]; then
+            echo 'jadx-mobile module was not created by the patch'
+            exit 1
           fi
+          echo "Using upstream commit $(git rev-parse HEAD)"
 
       - name: Set up JDK
         uses: actions/setup-java@v4
@@ -70,6 +54,7 @@ jobs:
         run: sdkmanager "platform-tools" "platforms;android-37" "build-tools;36.0.0"
 
       - name: Build debug APK
+        working-directory: /tmp/jadx-upstream
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon :jadx-mobile:assembleDebug
@@ -78,6 +63,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: JADX-Mobile-debug
-          path: jadx-mobile/build/outputs/apk/debug/*.apk
+          path: /tmp/jadx-upstream/jadx-mobile/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
