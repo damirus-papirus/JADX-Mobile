@@ -39,10 +39,14 @@ jobs:
             exit 1
           fi
           echo "Using upstream commit $(git rev-parse HEAD)"
-          echo '--- Android module Gradle configuration ---'
-          sed -n '1,180p' jadx-mobile/build.gradle.kts
-          echo '--- Root plugin declarations ---'
-          grep -R -nE 'com.android.(application|library)|org.jetbrains.kotlin.android|kotlin-android' --include='*.gradle.kts' . | head -80
+          # The Android module is Java-only. Disable AGP 9's built-in Kotlin
+          # integration, which otherwise initializes KotlinAndroidTarget against
+          # the removed legacy BaseVariant API.
+          echo 'android.builtInKotlin=false' >> gradle.properties
+          # The CI image provides Android SDK 36; keep the module target aligned.
+          sed -i 's/compileSdk = 37/compileSdk = 36/' jadx-mobile/build.gradle.kts
+          echo '--- Effective Android build settings ---'
+          grep -nE 'builtInKotlin|compileSdk|com.android.application' gradle.properties jadx-mobile/build.gradle.kts build.gradle.kts
 
       - name: Set up JDK
         uses: actions/setup-java@v4
