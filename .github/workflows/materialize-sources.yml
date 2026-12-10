@@ -39,6 +39,10 @@ jobs:
             exit 1
           fi
           echo "Using upstream commit $(git rev-parse HEAD)"
+          echo '--- Android module Gradle configuration ---'
+          sed -n '1,180p' jadx-mobile/build.gradle.kts
+          echo '--- Root plugin declarations ---'
+          grep -R -nE 'com.android.(application|library)|org.jetbrains.kotlin.android|kotlin-android' --include='*.gradle.kts' . | head -80
 
       - name: Set up JDK
         uses: actions/setup-java@v4
