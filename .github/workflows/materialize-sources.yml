@@ -48,6 +48,16 @@ jobs:
           echo '--- Effective Android build settings ---'
           grep -nE 'builtInKotlin|compileSdk|com.android.application' gradle.properties jadx-mobile/build.gradle.kts build.gradle.kts
 
+      - name: Inspect Android app error handling
+        working-directory: /tmp/jadx-upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo '--- Android module source files ---'
+          find jadx-mobile/src -type f | sort
+          echo '--- Error handling and JADX initialization references ---'
+          grep -RInE 'ExceptionInInitializerError|Не удалось завершить|Ошибка декомпиляции|JadxDecompiler|catch *\\(' jadx-mobile/src || true
+
       - name: Set up JDK
         uses: actions/setup-java@v4
         with:
